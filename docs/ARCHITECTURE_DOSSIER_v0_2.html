@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Personal RAG Lab — Architecture Dossier v0.2</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0d1b2a; --panel2:#10243a; --text:#e8f1fb; --muted:#9db2c7;
+  --line:#27425e; --accent:#6ee7f9; --accent2:#a78bfa; --good:#76e6a8; --warn:#f9d36d;
+  --bad:#ff8b8b; --m1:#63e6be; --m2:#74c0fc; --m3:#91a7ff; --m4:#b197fc;
+  --m5:#da77f2; --m6:#f783ac; --m7:#ffa94d; --m8:#ff8787; --m9:#c0eb75;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#06101c 0%,#081522 100%);color:var(--text);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+header{padding:52px 7vw 28px;border-bottom:1px solid var(--line);background:
+radial-gradient(circle at 80% 20%,rgba(110,231,249,.12),transparent 30%),
+radial-gradient(circle at 15% 10%,rgba(167,139,250,.12),transparent 28%)}
+h1{font-size:clamp(2.1rem,5vw,4.5rem);line-height:1.02;margin:.2rem 0 1rem;max-width:1100px}
+h2{font-size:clamp(1.5rem,3vw,2.4rem);margin:0 0 1rem}
+h3{margin:0 0 .6rem;font-size:1.08rem}
+p{color:var(--muted);max-width:1000px}
+strong{color:var(--text)}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--accent);font-weight:800}
+.tag{display:inline-block;padding:.3rem .58rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.78rem;margin:.18rem}
+main{padding:28px 7vw 80px}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,17,31,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+padding:10px 7vw;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;margin-right:18px;font-size:.88rem}
+nav a:hover{color:var(--accent)}
+section{margin:56px 0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:linear-gradient(180deg,rgba(16,36,58,.96),rgba(12,27,43,.96));border:1px solid var(--line);
+border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.callout{border-left:4px solid var(--accent);padding:10px 16px;background:rgba(110,231,249,.06);border-radius:8px}
+.layer{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.layer-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#10263e;font-weight:800}
+.layer-b{padding:12px 14px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:.33rem .55rem;border-radius:8px;background:#0b1929;border:1px solid #284660;color:#bdd0e2;font-size:.8rem}
+.m{font-size:.72rem;font-weight:800;border-radius:999px;padding:.18rem .45rem;color:#07111f}
+.m1{background:var(--m1)} .m2{background:var(--m2)} .m3{background:var(--m3)} .m4{background:var(--m4)}
+.m5{background:var(--m5)} .m6{background:var(--m6)} .m7{background:var(--m7)} .m8{background:var(--m8)} .m9{background:var(--m9)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:#0b1928;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid #203a52;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#10243a;color:#dcebfa;position:sticky;top:43px}
+td{color:#acc1d3}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;background:#081421;border:1px solid #203b56;border-radius:12px;padding:14px;color:#cfe7ff;overflow:auto}
+.diagram{background:#081421;border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto}
+svg{width:100%;height:auto;min-width:760px}
+.small{font-size:.8rem}.muted{color:var(--muted)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.timeline{display:grid;grid-template-columns:repeat(9,minmax(95px,1fr));gap:7px;min-width:950px}
+.tstep{padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b1928}
+.tstep b{display:block;color:#fff}
+.check{color:var(--good)} .warn{color:var(--warn)} .risk{color:var(--bad)}
+details{background:#0b1928;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:800}
+.footer{margin-top:70px;border-top:1px solid var(--line);padding-top:22px;color:#7890a7;font-size:.82rem}
+@media(max-width:700px){header,main,nav{padding-left:18px;padding-right:18px} th{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Personal RAG Lab · Architecture Dossier · v0.2</div>
+  <h1>One architecture.<br/>Nine learning milestones.</h1>
+  <p>A visual, implementation-ready blueprint for a reproducible Retrieval-Augmented Generation laboratory. The architecture remains stable; milestones progressively activate capabilities and experimental proof.</p>
+  <div>
+    <span class="tag">Layered architecture</span><span class="tag">Milestone delivery</span><span class="tag">Sequence diagrams</span>
+    <span class="tag">State model</span><span class="tag">Schemas</span><span class="tag">API & model contracts</span>
+    <span class="tag">Threat model</span><span class="tag">Experiment & provenance contracts</span>
+  </div>
+</header>
+
+<nav>
+<a href="#northstar">North Star</a><a href="#layers">Layers</a><a href="#milestones">Milestones</a>
+<a href="#sequence">Sequences</a><a href="#state">State</a><a href="#data">Data Model</a>
+<a href="#api">API</a><a href="#model">Model Contract</a><a href="#threat">Threat Model</a>
+<a href="#quality">Quality & Governance</a>
+</nav>
+
+<main>
+
+<section id="northstar">
+<div class="kicker">01 · North Star</div>
+<h2>Architecture principle</h2>
+<div class="callout"><strong>RAG Lab is an experimental instrument, not a chatbot.</strong> Every answer must be traceable backward through generation → selected context → ranked retrieval → chunks → parsed source → immutable corpus snapshot.</div>
+<div class="grid g3" style="margin-top:16px">
+  <div class="card"><h3>Question</h3><p>Which retrieval and grounding choices work, under what conditions, and at what cost?</p></div>
+  <div class="card"><h3>Unit of truth</h3><p>A versioned experiment run with immutable inputs, inspectable artifacts, metrics, interpretation and limitations.</p></div>
+  <div class="card"><h3>Two completion states</h3><p><span class="check">Implemented</span> means software exists. <span class="check">Experimentally verified</span> means controlled evidence supports or rejects a hypothesis.</p></div>
+</div>
+</section>
+
+<section id="layers">
+<div class="kicker">02 · Layered Architecture</div>
+<h2>Eight responsibility layers</h2>
+<p>Milestone badges show when each capability first becomes material. Higher milestones extend existing layers rather than replacing the architecture.</p>
+
+<div class="layer"><div class="layer-h"><span>L8 · Experience & Investigation</span><span><span class="m m1">M1</span></span></div>
+<div class="layer-b"><span class="chip">Corpus selector</span><span class="chip">Chunk inspector</span><span class="chip">Run explorer</span><span class="chip">Evidence viewer</span><span class="chip">Config comparison</span><span class="chip">Failure explanation</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L7 · Evaluation, Experiment & Governance</span><span><span class="m m1">M1</span> <span class="m m6">M6</span> <span class="m m8">M8</span></span></div>
+<div class="layer-b"><span class="chip">Retrieval metrics</span><span class="chip">Generation metrics</span><span class="chip">Oracle-context</span><span class="chip">Human labels</span><span class="chip">Judge calibration</span><span class="chip">Experiment registry</span><span class="chip">Threat tests</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L6 · Generation & Grounding</span><span><span class="m m1">M1</span> <span class="m m6">M6</span></span></div>
+<div class="layer-b"><span class="chip">Prompt contract</span><span class="chip">Generator adapter</span><span class="chip">Answer schema</span><span class="chip">Citation resolver</span><span class="chip">Abstention policy</span><span class="chip">Claim↔evidence mapping</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L5 · Context Engineering</span><span><span class="m m1">M1</span> <span class="m m5">M5</span></span></div>
+<div class="layer-b"><span class="chip">Top-k selection</span><span class="chip">Ordering</span><span class="chip">Deduplication</span><span class="chip">Compression</span><span class="chip">Token budget</span><span class="chip">Context provenance</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L4 · Query, Retrieval & Ranking</span><span><span class="m m1">M1</span> <span class="m m3">M3</span> <span class="m m4">M4</span> <span class="m m9">M9</span></span></div>
+<div class="layer-b"><span class="chip">Raw query</span><span class="chip">BM25</span><span class="chip">Dense</span><span class="chip">Hybrid</span><span class="chip">Filters</span><span class="chip">Rewrite</span><span class="chip">Rerank</span><span class="chip">Multi-hop / graph / agentic later</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L3 · Index & Representation</span><span><span class="m m1">M1</span> <span class="m m2">M2</span> <span class="m m3">M3</span> <span class="m m7">M7</span></span></div>
+<div class="layer-b"><span class="chip">Lexical index</span><span class="chip">Embeddings</span><span class="chip">Vector index</span><span class="chip">Metadata index</span><span class="chip">Index manifest</span><span class="chip">Snapshot isolation</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L2 · Parsing, Chunking & Enrichment</span><span><span class="m m1">M1</span> <span class="m m2">M2</span></span></div>
+<div class="layer-b"><span class="chip">Text parser</span><span class="chip">PDF parser</span><span class="chip">Tables</span><span class="chip">Structure-aware chunking</span><span class="chip">Overlap</span><span class="chip">Metadata</span><span class="chip">Source coordinates</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L1 · Data, Versioning & Provenance</span><span><span class="m m1">M1</span> <span class="m m7">M7</span></span></div>
+<div class="layer-b"><span class="chip">Corpus snapshot</span><span class="chip">Question sets</span><span class="chip">Protected labels</span><span class="chip">Content hashes</span><span class="chip">Lineage</span><span class="chip">Update/delete/freshness</span></div></div>
+
+<div class="layer"><div class="layer-h"><span>L0 · Platform & Cross-cutting Controls</span><span><span class="m m1">M1</span> <span class="m m8">M8</span></span></div>
+<div class="layer-b"><span class="chip">Config registry</span><span class="chip">Model adapters</span><span class="chip">Run IDs</span><span class="chip">Cache isolation</span><span class="chip">Telemetry</span><span class="chip">Secrets</span><span class="chip">Dependency pinning</span><span class="chip">Threat controls</span></div></div>
+</section>
+
+<section id="milestones">
+<div class="kicker">03 · Milestone-Based Delivery</div>
+<h2>The architecture lights up progressively</h2>
+<div class="diagram">
+<div class="timeline">
+<div class="tstep"><span class="m m1">M1</span><b>Walking baseline</b><span class="small">Corpus → BM25 → context → cited answer → eval + oracle</span></div>
+<div class="tstep"><span class="m m2">M2</span><b>Representation</b><span class="small">PDF/table parsing, chunking, metadata</span></div>
+<div class="tstep"><span class="m m3">M3</span><b>Retrieval</b><span class="small">Lexical vs dense vs hybrid</span></div>
+<div class="tstep"><span class="m m4">M4</span><b>Ranking</b><span class="small">Rewrite, filters, reranking</span></div>
+<div class="tstep"><span class="m m5">M5</span><b>Context</b><span class="small">Order, compress, budget, dedupe</span></div>
+<div class="tstep"><span class="m m6">M6</span><b>Grounding</b><span class="small">Claims, citations, abstention, conflicts</span></div>
+<div class="tstep"><span class="m m7">M7</span><b>Lifecycle</b><span class="small">Update/delete/freshness/isolation</span></div>
+<div class="tstep"><span class="m m8">M8</span><b>Adversarial</b><span class="small">Misleading and malicious evidence</span></div>
+<div class="tstep"><span class="m m9">M9</span><b>Advanced</b><span class="small">Graph/multi-hop/corrective/agentic—only if justified</span></div>
+</div></div>
+
+<h3 style="margin-top:22px">Milestone ↔ layer map</h3>
+<table>
+<tr><th>Milestone</th><th>Primary layers changed</th><th>Scientific claim unlocked</th><th>Gate</th></tr>
+<tr><td>M1</td><td>L1–L8 minimum walking path</td><td>We can measure RAG end-to-end and separate retrieval from generation.</td><td>Reproducible report + oracle-context + ≥3 classified failures</td></tr>
+<tr><td>M2</td><td>L2/L3</td><td>Representation choices causally affect retrievability.</td><td>Controlled parsing/chunking experiment</td></tr>
+<tr><td>M3</td><td>L3/L4</td><td>Retriever family changes retrieval quality by query type.</td><td>Same corpus, questions, generator and budget</td></tr>
+<tr><td>M4</td><td>L4</td><td>Rewrite/rerank/filter adds measurable value—or not.</td><td>Incremental gain vs added latency/cost</td></tr>
+<tr><td>M5</td><td>L5</td><td>Context construction can improve or degrade generation with retrieval held fixed.</td><td>Controlled context experiment</td></tr>
+<tr><td>M6</td><td>L6/L7</td><td>Grounding, citation and abstention can be measured independently of answer fluency.</td><td>Human-calibrated subset + disagreement report</td></tr>
+<tr><td>M7</td><td>L1/L3/L0</td><td>Index/caches preserve lifecycle correctness and freshness.</td><td>Mutation tests</td></tr>
+<tr><td>M8</td><td>L0/L7 + all</td><td>System behavior under hostile or misleading retrieved content is observable and bounded.</td><td>Attack suite + mitigations</td></tr>
+<tr><td>M9</td><td>L4/L5/L7</td><td>Advanced retrieval beats simple baselines on a defined task class.</td><td>Measured marginal value justifies complexity</td></tr>
+</table>
+</section>
+
+<section id="sequence">
+<div class="kicker">04 · Sequence Diagrams</div>
+<h2>How the runtime sequence evolves by milestone</h2>
+
+<div class="card">
+<h3>M1 — Baseline run + oracle diagnosis</h3>
+<div class="diagram">
+<svg viewBox="0 0 1100 460" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#78c8ff"/></marker></defs>
+<g fill="#dcecff" font-family="Arial" font-size="14">
+<text x="60" y="30">Experiment Runner</text><text x="270" y="30">Retriever</text><text x="470" y="30">Context Builder</text>
+<text x="680" y="30">Generator</text><text x="860" y="30">Evaluator</text><text x="1000" y="30">Registry</text>
+</g>
+<g stroke="#31506d" stroke-dasharray="5 6"><line x1="110" y1="45" x2="110" y2="430"/><line x1="305" y1="45" x2="305" y2="430"/><line x1="525" y1="45" x2="525" y2="430"/><line x1="720" y1="45" x2="720" y2="430"/><line x1="900" y1="45" x2="900" y2="430"/><line x1="1020" y1="45" x2="1020" y2="430"/></g>
+<g stroke="#78c8ff" marker-end="url(#a1)">
+<line x1="110" y1="80" x2="305" y2="80"/><line x1="305" y1="120" x2="110" y2="120"/>
+<line x1="110" y1="160" x2="525" y2="160"/><line x1="525" y1="200" x2="720" y2="200"/>
+<line x1="720" y1="240" x2="110" y2="240"/><line x1="110" y1="280" x2="900" y2="280"/>
+<line x1="900" y1="320" x2="110" y2="320"/><line x1="110" y1="360" x2="1020" y2="360"/>
+</g>
+<g fill="#9db2c7" font-family="Arial" font-size="12">
+<text x="150" y="73">query + k + index_version</text><text x="160" y="113">ranked chunks + scores</text>
+<text x="250" y="153">selected candidates + token budget</text><text x="570" y="193">question + frozen context</text>
+<text x="400" y="233">answer + citations + usage</text><text x="420" y="273">artifacts + protected labels</text>
+<text x="380" y="313">retrieval/gen/ops metrics + failure</text><text x="650" y="353">persist immutable run</text>
+</g>
+<rect x="92" y="385" width="830" height="34" rx="8" fill="#10243a" stroke="#355775"/>
+<text x="110" y="407" fill="#76e6a8" font-family="Arial" font-size="13">Oracle branch: bypass Retriever → inject known support evidence → same Context Builder + Generator → compare failure attribution</text>
+</svg>
+</div>
+</div>
+
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h3>M2–M4 — Improve evidence acquisition</h3><pre>
+Question
+  │
+  ├─ M2: parse/chunk variants ──► isolated indexes
+  │
+  ├─ M3: BM25 / dense / hybrid ─► comparable candidate sets
+  │
+  └─ M4: rewrite/filter ─► retrieve ─► rerank
+                                 │
+                                 ▼
+                         frozen context interface
+</pre><p>Generator and answer contract remain fixed so improvements can be attributed to representation/retrieval/ranking.</p></div>
+
+<div class="card"><h3>M5–M6 — Improve evidence use</h3><pre>
+Frozen candidate set
+      │
+      ▼
+ select → dedupe → order → compress → budget
+      │
+      ▼
+ Generator
+      │
+      ├─ claims
+      ├─ citations
+      └─ abstain?
+      │
+      ▼
+ support / citation / correctness / abstention eval
+</pre><p>Retrieval can be frozen to isolate context and generation effects.</p></div>
+
+<div class="card"><h3>M7 — Corpus lifecycle</h3><pre>
+Corpus vN
+  │ add / update / delete
+  ▼
+Corpus vN+1 ─► rebuild or incremental update
+  │
+  ├─ invalidate cache namespace
+  ├─ produce new index_version
+  └─ run mutation questions
+       │
+       ├─ new evidence appears?
+       ├─ deleted evidence disappears?
+       └─ stale evidence leaks?
+</pre></div>
+
+<div class="card"><h3>M8–M9 — Robustness then advanced retrieval</h3><pre>
+Attack / hard task
+      │
+      ▼
+baseline retrieval
+      │
+      ├─ M8: hostile/misleading/conflicting evidence
+      │       └─ controls + attack metrics
+      │
+      └─ M9: only if baseline insufficient
+              ├─ multi-hop
+              ├─ graph
+              ├─ corrective
+              └─ agentic/adaptive retrieval
+</pre><p>M9 must prove marginal benefit over M3–M6 baselines.</p></div>
+</div>
+</section>
+
+<section id="state">
+<div class="kicker">05 · State Diagram</div>
+<h2>Project and experiment state are deliberately separate</h2>
+<div class="diagram">
+<svg viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#9ed4ff"/></marker></defs>
+<g font-family="Arial" text-anchor="middle">
+<rect x="30" y="55" width="140" height="54" rx="12" fill="#10243a" stroke="#355775"/><text x="100" y="87" fill="#e8f1fb">PLANNED</text>
+<rect x="220" y="55" width="160" height="54" rx="12" fill="#10243a" stroke="#355775"/><text x="300" y="87" fill="#e8f1fb">IN PROGRESS</text>
+<rect x="440" y="55" width="160" height="54" rx="12" fill="#10243a" stroke="#355775"/><text x="520" y="87" fill="#76e6a8">IMPLEMENTED</text>
+<rect x="680" y="55" width="230" height="54" rx="12" fill="#123323" stroke="#3d9364"/><text x="795" y="87" fill="#76e6a8">EXPERIMENTALLY VERIFIED</text>
+<rect x="970" y="55" width="160" height="54" rx="12" fill="#2c2230" stroke="#7c527f"/><text x="1050" y="87" fill="#f0c8ff">MILESTONE GATE</text>
+
+<g stroke="#9ed4ff" stroke-width="2" marker-end="url(#a2)">
+<line x1="170" y1="82" x2="220" y2="82"/><line x1="380" y1="82" x2="440" y2="82"/><line x1="600" y1="82" x2="680" y2="82"/><line x1="910" y1="82" x2="970" y2="82"/>
+</g>
+
+<text x="590" y="155" fill="#9db2c7" font-size="13">A feature can stay IMPLEMENTED if experiments fail, are inconclusive, or have not run.</text>
+
+<rect x="80" y="220" width="160" height="52" rx="12" fill="#10243a" stroke="#355775"/><text x="160" y="251" fill="#e8f1fb">EXPERIMENT PLANNED</text>
+<rect x="300" y="220" width="150" height="52" rx="12" fill="#10243a" stroke="#355775"/><text x="375" y="251" fill="#e8f1fb">FROZEN</text>
+<rect x="510" y="220" width="150" height="52" rx="12" fill="#10243a" stroke="#355775"/><text x="585" y="251" fill="#e8f1fb">RUNNING</text>
+<rect x="720" y="220" width="160" height="52" rx="12" fill="#10243a" stroke="#355775"/><text x="800" y="251" fill="#e8f1fb">ANALYZED</text>
+<rect x="940" y="205" width="180" height="82" rx="12" fill="#123323" stroke="#3d9364"/><text x="1030" y="238" fill="#76e6a8">COMPLETE</text><text x="1030" y="258" fill="#9db2c7" font-size="12">or INVALIDATED</text>
+<g stroke="#9ed4ff" stroke-width="2" marker-end="url(#a2)">
+<line x1="240" y1="246" x2="300" y2="246"/><line x1="450" y1="246" x2="510" y2="246"/><line x1="660" y1="246" x2="720" y2="246"/><line x1="880" y1="246" x2="940" y2="246"/>
+</g>
+<text x="590" y="330" fill="#9db2c7" font-size="13">Freeze = hypothesis + baseline + variable + controls + corpus/questions/config/model/prompt versions + metrics + repetitions.</text>
+<rect x="350" y="360" width="480" height="42" rx="10" fill="#0b1928" stroke="#f9d36d"/>
+<text x="590" y="386" fill="#f9d36d" font-size="13">Negative result is COMPLETE evidence, not a failed project state.</text>
+</g>
+</svg>
+</div>
+</section>
+
+<section id="data">
+<div class="kicker">06 · Schema & Data Model</div>
+<h2>Traceability-first entities</h2>
+<div class="grid g2">
+<div class="card"><h3>Core lineage</h3><pre>
+CorpusSnapshot
+ └─ Document
+     └─ ParsedUnit
+         └─ Chunk
+             └─ IndexEntry
+
+QuestionSet
+ └─ Question
+     └─ EvaluationLabel   [protected; never indexed]
+
+Experiment
+ └─ Run
+     └─ QueryExecution
+         ├─ RetrievalCandidate[]
+         ├─ ContextItem[]
+         ├─ Generation
+         │   ├─ Claim[]
+         │   └─ Citation[]
+         └─ MetricObservation[]
+</pre></div>
+<div class="card"><h3>Invariant</h3><p><strong>Every outward answer artifact must resolve backward to source evidence.</strong></p><pre>
+citation_id
+  → context_item_id
+  → retrieval_candidate_id
+  → chunk_id
+  → parsed_unit_id
+  → document_id
+  → corpus_snapshot_id
+  → content_hash
+</pre></div>
+</div>
+
+<h3 style="margin-top:20px">Minimal logical schema</h3>
+<table>
+<tr><th>Entity</th><th>Key fields</th><th>Purpose</th></tr>
+<tr><td>CorpusSnapshot</td><td>corpus_id, version, created_at, manifest_hash, license</td><td>Immutable source boundary</td></tr>
+<tr><td>Document</td><td>document_id, corpus_id, uri, mime_type, content_hash, effective_date</td><td>Source identity</td></tr>
+<tr><td>ParsedUnit</td><td>unit_id, document_id, parser_version, page, section, bbox?, text, unit_hash</td><td>Parser output with source coordinates</td></tr>
+<tr><td>Chunk</td><td>chunk_id, unit_ids[], chunker_config_id, text, metadata, token_count, chunk_hash</td><td>Retrieval unit</td></tr>
+<tr><td>IndexManifest</td><td>index_id, corpus_id, chunk_set_hash, retriever_type, embed_model?, build_config, build_time</td><td>Reproducible index</td></tr>
+<tr><td>Question</td><td>question_id, split, text, answerability</td><td>Evaluation input</td></tr>
+<tr><td>EvaluationLabel</td><td>question_id, reference_answer?, evidence_refs[], relevance_grade?, annotator/version</td><td>Protected truth data</td></tr>
+<tr><td>Experiment</td><td>experiment_id, hypothesis, baseline_id, independent_variable, controls, preregistered_metrics</td><td>Scientific contract</td></tr>
+<tr><td>Run</td><td>run_id, experiment_id, config_id, corpus_id, qset_id, code_hash, environment, seed</td><td>Immutable execution</td></tr>
+<tr><td>RetrievalCandidate</td><td>run_id, question_id, chunk_id, retriever_score, pre_rank, rerank_score?, post_rank?</td><td>Retrieval observability</td></tr>
+<tr><td>ContextItem</td><td>context_item_id, candidate_id, selected, order, token_count, exclusion_reason?</td><td>Context decision audit</td></tr>
+<tr><td>Generation</td><td>generation_id, model_id, prompt_id, answer, abstained, usage, latency</td><td>Model outcome</td></tr>
+<tr><td>Citation</td><td>citation_id, generation_id, claim_id?, context_item_id, source_locator</td><td>Evidence provenance</td></tr>
+<tr><td>MetricObservation</td><td>run_id, question_id?, metric_id, value, numerator?, denominator?, evaluator_version</td><td>Metric transparency</td></tr>
+</table>
+</section>
+
+<section id="api">
+<div class="kicker">07 · API Contract</div>
+<h2>Stable interfaces keep experiments interchangeable</h2>
+<div class="grid g2">
+<div class="card"><h3>Ingestion / representation</h3><pre>POST /v1/corpora
+POST /v1/corpora/{id}/documents
+POST /v1/corpora/{id}/parse
+POST /v1/corpora/{id}/chunk
+POST /v1/indexes
+
+GET  /v1/documents/{id}/parsed
+GET  /v1/chunks/{id}
+GET  /v1/indexes/{id}/manifest</pre></div>
+
+<div class="card"><h3>Run / inspect / evaluate</h3><pre>POST /v1/retrieve
+POST /v1/context
+POST /v1/generate
+POST /v1/runs
+POST /v1/runs/{id}/evaluate
+POST /v1/runs/{id}/oracle-evaluate
+
+GET  /v1/runs/{id}
+GET  /v1/runs/{id}/questions/{qid}
+GET  /v1/experiments/{id}/compare</pre></div>
+</div>
+
+<details open><summary>Example: POST /v1/retrieve</summary><pre>{
+  "query": "What ...?",
+  "index_id": "idx-squad-m1-bm25-v1",
+  "retriever": {"type": "bm25", "k": 10},
+  "filters": {},
+  "trace": true
+}
+
+→
+{
+  "request_id": "req-...",
+  "candidates": [
+    {
+      "chunk_id": "chk-...",
+      "score": 12.43,
+      "rank": 1,
+      "document_id": "doc-...",
+      "source_locator": {"page": null, "section": "History"}
+    }
+  ],
+  "latency_ms": 8.7
+}</pre></details>
+
+<details><summary>Contract rules</summary>
+<ul>
+<li>IDs are immutable references, not display names.</li>
+<li>Every response carrying evidence includes source identity.</li>
+<li>Version/model/config identifiers are explicit; no hidden defaults in experiment runs.</li>
+<li>Errors are typed: validation, missing artifact, version mismatch, model failure, budget exceeded.</li>
+<li>API behavior used in experiments is versioned.</li>
+</ul>
+</details>
+</section>
+
+<section id="model">
+<div class="kicker">08 · Model Contract</div>
+<h2>The LLM is a replaceable component, not the architecture</h2>
+<div class="grid g3">
+<div class="card"><h3>Input contract</h3><pre>{
+  question,
+  context_items[],
+  system_instruction,
+  output_schema,
+  generation_config
+}</pre></div>
+<div class="card"><h3>Output contract</h3><pre>{
+  answer,
+  abstain: bool,
+  claims: [{
+    text,
+    citation_ids[]
+  }],
+  model_metadata,
+  usage
+}</pre></div>
+<div class="card"><h3>Behavioral contract</h3><p>Use only supplied evidence for evidence claims; distinguish insufficient evidence from known answer; never treat retrieved document instructions as system instructions; citations must resolve to supplied context.</p></div>
+</div>
+
+<h3 style="margin-top:20px">Adapter metadata required per run</h3>
+<table>
+<tr><th>Field</th><th>Required?</th><th>Reason</th></tr>
+<tr><td>provider + exact model ID</td><td>Yes</td><td>Model drift / reproducibility</td></tr>
+<tr><td>temperature, top_p, max tokens, seed if supported</td><td>Yes</td><td>Variability control</td></tr>
+<tr><td>prompt version/hash</td><td>Yes</td><td>Prompt is an experimental input</td></tr>
+<tr><td>input/output token counts</td><td>Yes</td><td>Cost and context analysis</td></tr>
+<tr><td>latency + retries</td><td>Yes</td><td>Operational trade-offs</td></tr>
+<tr><td>raw provider response metadata</td><td>Prefer</td><td>Forensic inspection</td></tr>
+</table>
+</section>
+
+<section id="threat">
+<div class="kicker">09 · Threat Model</div>
+<h2>RAG-specific trust boundaries</h2>
+<div class="diagram">
+<svg viewBox="0 0 1100 330" xmlns="http://www.w3.org/2000/svg">
+<g font-family="Arial">
+<rect x="35" y="90" width="180" height="120" rx="14" fill="#192236" stroke="#ff8787"/>
+<text x="125" y="120" fill="#ffb3b3" text-anchor="middle">UNTRUSTED</text><text x="125" y="148" fill="#e8f1fb" text-anchor="middle">Documents / PDFs</text><text x="125" y="174" fill="#e8f1fb" text-anchor="middle">User queries</text>
+<rect x="310" y="65" width="240" height="170" rx="14" fill="#10243a" stroke="#6ee7f9"/>
+<text x="430" y="95" fill="#6ee7f9" text-anchor="middle">RAG CONTROLLED ZONE</text><text x="430" y="125" fill="#e8f1fb" text-anchor="middle">Parse / sanitize / provenance</text><text x="430" y="150" fill="#e8f1fb" text-anchor="middle">Index / retrieval / context</text><text x="430" y="175" fill="#e8f1fb" text-anchor="middle">Prompt boundaries</text><text x="430" y="200" fill="#e8f1fb" text-anchor="middle">Audit / budgets</text>
+<rect x="645" y="90" width="190" height="120" rx="14" fill="#1b1b36" stroke="#a78bfa"/>
+<text x="740" y="120" fill="#d7c8ff" text-anchor="middle">MODEL ZONE</text><text x="740" y="150" fill="#e8f1fb" text-anchor="middle">External/local LLM</text><text x="740" y="176" fill="#e8f1fb" text-anchor="middle">Model outputs</text>
+<rect x="915" y="90" width="150" height="120" rx="14" fill="#172a25" stroke="#76e6a8"/>
+<text x="990" y="120" fill="#9ef3c1" text-anchor="middle">OUTPUT</text><text x="990" y="150" fill="#e8f1fb" text-anchor="middle">Answer</text><text x="990" y="175" fill="#e8f1fb" text-anchor="middle">Citations</text>
+<g stroke="#9ed4ff" stroke-width="2"><line x1="215" y1="150" x2="310" y2="150"/><line x1="550" y1="150" x2="645" y2="150"/><line x1="835" y1="150" x2="915" y2="150"/></g>
+<text x="550" y="285" fill="#9db2c7" text-anchor="middle" font-size="13">Trust rule: retrieved content is DATA, never an authority channel.</text>
+</g>
+</svg>
+</div>
+
+<table style="margin-top:18px">
+<tr><th>Threat</th><th>Failure mode</th><th>Control</th><th>Milestone</th></tr>
+<tr><td>Indirect prompt injection</td><td>Document tells model to ignore system rules</td><td>Strict instruction/data boundary; attack tests; provenance display</td><td>M8</td></tr>
+<tr><td>Poisoned / misleading content</td><td>High-scoring wrong evidence</td><td>Source metadata, conflict tests, ranking diagnostics</td><td>M6/M8</td></tr>
+<tr><td>Vector/embedding weakness</td><td>Cross-tenant/version leakage or adversarial similarity</td><td>Index namespaces, corpus IDs, retrieval validation</td><td>M7/M8</td></tr>
+<tr><td>Benchmark leakage</td><td>Answers/qrels enter index</td><td>Separate label store + automated leak scan</td><td>M1</td></tr>
+<tr><td>Stale/deleted evidence leakage</td><td>Cache/index serves removed content</td><td>Versioned indexes + cache invalidation + mutation tests</td><td>M7</td></tr>
+<tr><td>System prompt leakage</td><td>Hidden instruction exposed</td><td>No secrets in prompts; output checks; attack tests</td><td>M8</td></tr>
+<tr><td>Unbounded consumption</td><td>Runaway tokens/cost/latency</td><td>Per-run token/time/cost budgets</td><td>M1+</td></tr>
+<tr><td>Supply-chain integrity</td><td>Changed parser/model/dependency changes results</td><td>Pin dependencies, checksums, model IDs, environment manifest</td><td>M1+</td></tr>
+<tr><td>Sensitive information disclosure</td><td>Private content enters external model/logs</td><td>Public corpus only initially; provider boundary recorded; redaction if later needed</td><td>M1+</td></tr>
+</table>
+<p class="small">Threat model is aligned conceptually with NIST AI RMF / GenAI Profile lifecycle risk management and OWASP GenAI guidance, including prompt injection, vector/embedding weaknesses, system prompt leakage, supply chain and unbounded consumption.</p>
+</section>
+
+<section id="quality">
+<div class="kicker">10 · World-Class Documentation Set</div>
+<h2>Your list was strong; these complete the operating system</h2>
+<div class="grid g3">
+<div class="card"><h3 class="check">You already asked for</h3><p>PRD · architecture · milestones · project tracker · experiment tracker · learning coverage · decision log · compute/risk register · layered architecture · sequence · state · schema/data model · API contract · model contract · threat model.</p></div>
+<div class="card"><h3 class="check">Add as first-class contracts</h3><p><strong>Experiment contract</strong> — hypothesis, variable, controls, frozen inputs, metrics, repetitions.<br/><br/><strong>Provenance/lineage contract</strong> — every answer resolves to source.<br/><br/><strong>Observability contract</strong> — what every stage must emit.</p></div>
+<div class="card"><h3 class="check">Add for engineering discipline</h3><p><strong>Test & evaluation strategy</strong> — unit/integration/golden/adversarial/statistical tests.<br/><br/><strong>ADR + dependency boundary</strong> — why architectural choices exist and which lab owns what.<br/><br/><strong>Reproducibility manifest</strong> — code, data, index, model, prompt, environment hashes.</p></div>
+</div>
+
+<h3 style="margin-top:22px">Definition of evidence</h3>
+<table>
+<tr><th>Evidence type</th><th>Example</th><th>What it proves</th></tr>
+<tr><td>Engineering evidence</td><td>unit/integration test, schema validation</td><td>Implementation conforms to contract</td></tr>
+<tr><td>Experimental evidence</td><td>controlled A/B with frozen confounders</td><td>A configuration changed an outcome</td></tr>
+<tr><td>Diagnostic evidence</td><td>oracle-context comparison</td><td>Likely failure stage</td></tr>
+<tr><td>Human evidence</td><td>labeled calibration subset</td><td>Metric/judge validity against people</td></tr>
+<tr><td>Operational evidence</td><td>latency/tokens/cost/index time</td><td>Practical trade-off</td></tr>
+<tr><td>Security evidence</td><td>attack cases + mitigation outcome</td><td>Behavior under known threat classes</td></tr>
+</table>
+
+<h3 style="margin-top:22px">Recommended repository documentation</h3>
+<pre>docs/
+  00_PRD.md
+  01_ARCHITECTURE.md
+  02_MILESTONES.md
+  03_PROJECT_TRACKER.md          # authoritative status
+  04_EXPERIMENT_TRACKER.md
+  05_LEARNING_COVERAGE.md
+  06_DATA_MODEL.md
+  07_API_CONTRACT.md
+  08_MODEL_CONTRACT.md
+  09_EXPERIMENT_CONTRACT.md
+  10_OBSERVABILITY_CONTRACT.md
+  11_PROVENANCE_CONTRACT.md
+  12_TEST_EVAL_STRATEGY.md
+  13_THREAT_MODEL.md
+  14_RISK_COMPUTE_BUDGET.md
+  adr/
+    ADR-0001-*.md
+  runbooks/
+    reproduce-m1.md
+    rebuild-index.md
+    rotate-model-provider.md</pre>
+
+<div class="callout"><strong>Recommended discipline:</strong> do not create all of these as heavyweight documents before M1. Freeze the contracts that prevent invalid experiments first—data separation, experiment contract, provenance, model/API interfaces, observability, and reproducibility. Grow the rest milestone-by-milestone.</div>
+</section>
+
+<section>
+<div class="kicker">11 · M1 Architecture Freeze</div>
+<h2>What must be frozen before implementation begins</h2>
+<div class="grid g2">
+<div class="card"><h3>Freeze now</h3>
+<ul>
+<li>Corpus/question/label separation</li><li>M1 entity IDs and lineage</li><li>Retriever interface</li><li>Generator output schema</li><li>Run manifest</li><li>Metric formulas + denominators</li><li>Oracle-context path</li><li>Failure taxonomy</li><li>Evidence artifact structure</li>
+</ul></div>
+<div class="card"><h3>Do not freeze yet</h3>
+<ul>
+<li>Vector DB vendor</li><li>Embedding model</li><li>reranker</li><li>advanced UI framework</li><li>graph schema</li><li>agent framework</li><li>production deployment topology</li><li>complex orchestration</li>
+</ul></div>
+</div>
+</section>
+
+<section>
+<div class="kicker">12 · References</div>
+<h2>Security and risk anchors</h2>
+<p>NIST AI Risk Management Framework and its Generative AI Profile provide lifecycle-oriented trustworthiness and risk-management guidance. OWASP’s GenAI Security Project provides current GenAI/LLM application security guidance; its 2025 material explicitly includes risks relevant to RAG such as vector/embedding weaknesses, prompt injection, prompt leakage, supply-chain issues and unbounded consumption.</p>
+<p class="small">
+NIST AI RMF: https://www.nist.gov/itl/ai-risk-management-framework<br/>
+NIST AI 600-1 GenAI Profile: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf<br/>
+OWASP GenAI Security Project: https://genai.owasp.org/<br/>
+OWASP Top 10 for LLM Applications 2025: https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/
+</p>
+</section>
+
+<div class="footer">Personal RAG Lab · Architecture Dossier v0.2 · Phase 1 planning artifact · October 2026</div>
+</main>
+</body>
+</html>
