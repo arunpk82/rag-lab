@@ -1,0 +1,12 @@
+retriever: bm25
+k: 5
+chunk_size_words: 90
+chunk_overlap_words: 20
+rerank: false
+query_rewrite: false
+context_budget_words: 350
+context_order: rank
+deduplicate: true
+compress: false
+abstain_threshold: 0.15
+generator: extractive-local

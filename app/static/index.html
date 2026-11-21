@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG Lab</title>
+<style>
+body{font-family:Inter,system-ui;background:#07111f;color:#eaf2fb;margin:0}.wrap{max-width:1200px;margin:auto;padding:28px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:end}.muted{color:#9bb0c5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#0e1d2c;border:1px solid #29445f;border-radius:14px;padding:16px;margin:14px 0}button,select,input{background:#13283c;color:#eaf2fb;border:1px solid #365977;border-radius:8px;padding:9px}button{cursor:pointer;background:#164a61}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#17364b;color:#87e9f6;font-size:12px}pre{white-space:pre-wrap;max-height:420px;overflow:auto;background:#071521;padding:12px;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #29445f;padding:7px;text-align:left;font-size:13px}.tabs button{margin-right:6px}.metric{font-size:24px;font-weight:700}.ok{color:#76e6a8}.warn{color:#f9d36d}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="hero"><div><span class="pill">Personal RAG Lab</span><h1>Inspectable RAG experiments</h1><p class="muted">Corpus → chunks → retrieval → context → generation → citations → evaluation</p></div><div><span class="pill">Implemented ≠ experimentally verified</span></div></div>
+<div class="card"><b>Experiment preset</b> <select id="preset"></select> <button onclick="run(false)">Run</button> <button onclick="run(true)">Oracle-context</button> <button onclick="loadChunks()">Inspect chunks</button></div>
+<div class="grid"><div class="card"><h3>Configuration</h3><pre id="config"></pre></div><div class="card"><h3>Aggregate metrics</h3><div id="metrics" class="muted">Run an experiment.</div></div></div>
+<div class="card"><h3>Question inspection</h3><div id="questions"></div></div>
+<div class="card"><h3>Chunks</h3><div id="chunks" class="muted">Click Inspect chunks.</div></div>
+</div><script>
+let presets={};
+const escapeText = (value) => String(value).replace(/[&<>"']/g, (ch) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[ch]));
+async function init(){presets=await (await fetch('/api/presets')).json();let s=document.getElementById('preset');Object.keys(presets).forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k;s.appendChild(o)});s.onchange=showCfg;showCfg()}
+function showCfg(){config.textContent=JSON.stringify(presets[preset.value],null,2)}
+async function run(oracle){metrics.innerHTML='Running…';let cfg=presets[preset.value];let r=await (await fetch('/api/run?split=dev&oracle='+oracle,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})).json();metrics.innerHTML=Object.entries(r.aggregate).map(([k,v])=>`<div><span class="metric">${Number(v).toFixed(3)}</span> <span class="muted">${escapeText(k)}</span></div>`).join('');questions.innerHTML=r.records.map(x=>`<details><summary>${escapeText(x.question.question_id)}: ${escapeText(x.question.text)}</summary><p><b>Answer:</b> ${escapeText(x.generation.answer)}</p><p><b>Retrieved:</b></p><ol>${x.candidates.map(c=>`<li>${escapeText(c.chunk.document_id)} score=${c.score.toFixed(3)}<br><span class="muted">${escapeText(c.chunk.text.slice(0,240))}</span></li>`).join('')}</ol><pre>${escapeText(JSON.stringify(x.metrics,null,2))}</pre></details>`).join('')}
+async function loadChunks(){let r=await (await fetch('/api/chunks')).json();chunks.innerHTML='<table><tr><th>ID</th><th>Document</th><th>Text</th></tr>'+r.chunks.map(c=>`<tr><td>${escapeText(c.chunk_id)}</td><td>${escapeText(c.document_id)}</td><td>${escapeText(c.text.slice(0,280))}</td></tr>`).join('')+'</table>'}
+init();
+</script></body></html>

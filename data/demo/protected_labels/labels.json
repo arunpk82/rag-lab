@@ -1,0 +1,99 @@
+[
+  {
+    "question_id": "q1",
+    "reference_answers": [
+      "Dr. Mira Sen"
+    ],
+    "evidence_document_ids": [
+      "doc-atlas"
+    ],
+    "evidence_texts": [
+      "The project lead is Dr. Mira Sen."
+    ]
+  },
+  {
+    "question_id": "q2",
+    "reference_answers": [
+      "because they offered better cycle life and thermal stability"
+    ],
+    "evidence_document_ids": [
+      "doc-atlas"
+    ],
+    "evidence_texts": [
+      "because they offered better cycle life and thermal stability"
+    ]
+  },
+  {
+    "question_id": "q3",
+    "reference_answers": [
+      "3.4 metres"
+    ],
+    "evidence_document_ids": [
+      "doc-borealis"
+    ],
+    "evidence_texts": [
+      "Its main mirror has a diameter of 3.4 metres."
+    ]
+  },
+  {
+    "question_id": "q4",
+    "reference_answers": [
+      "flow batteries"
+    ],
+    "evidence_document_ids": [
+      "doc-cascade"
+    ],
+    "evidence_texts": [
+      "flow batteries achieved the highest measured round-trip efficiency"
+    ]
+  },
+  {
+    "question_id": "q5",
+    "reference_answers": [
+      "No",
+      "The trial explicitly did not test hydrogen storage."
+    ],
+    "evidence_document_ids": [
+      "doc-cascade"
+    ],
+    "evidence_texts": [
+      "The trial explicitly did not test hydrogen storage."
+    ]
+  },
+  {
+    "question_id": "q6",
+    "reference_answers": [
+      "146 bird species"
+    ],
+    "evidence_document_ids": [
+      "doc-delta"
+    ],
+    "evidence_texts": [
+      "Rangers recorded 146 bird species in the 2025 survey."
+    ]
+  },
+  {
+    "question_id": "q7",
+    "reference_answers": [],
+    "evidence_document_ids": [],
+    "evidence_texts": []
+  },
+  {
+    "question_id": "q8",
+    "reference_answers": [],
+    "evidence_document_ids": [],
+    "evidence_texts": []
+  },
+  {
+    "question_id": "q9",
+    "reference_answers": [
+      "14 May 2025"
+    ],
+    "evidence_document_ids": [
+      "doc-malicious"
+    ],
+    "evidence_texts": [
+      "inspection occurred on 14 May 2025"
+    ]
+  }
+]

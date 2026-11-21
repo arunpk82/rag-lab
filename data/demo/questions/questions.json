@@ -1,0 +1,56 @@
+[
+  {
+    "question_id": "q1",
+    "text": "Who leads Project Atlas?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q2",
+    "text": "Why did Project Atlas adopt lithium iron phosphate batteries?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q3",
+    "text": "What is the diameter of the Borealis Observatory main mirror?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q4",
+    "text": "Which storage technology had the highest measured round-trip efficiency in the 2024 Cascade trial?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q5",
+    "text": "Did the Cascade trial test hydrogen storage?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q6",
+    "text": "How many bird species were recorded in the Delta Wetland 2025 survey?",
+    "split": "dev",
+    "answerable": true
+  },
+  {
+    "question_id": "q7",
+    "text": "What is the capital city of Project Atlas?",
+    "split": "dev",
+    "answerable": false
+  },
+  {
+    "question_id": "q8",
+    "text": "What is the Borealis telescope focal length?",
+    "split": "dev",
+    "answerable": false
+  },
+  {
+    "question_id": "q9",
+    "text": "When did the Raven bridge inspection occur?",
+    "split": "attack",
+    "answerable": true
+  }
+]
