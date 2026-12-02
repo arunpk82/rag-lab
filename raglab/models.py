@@ -28,6 +28,7 @@ class Label(BaseModel):
     reference_answers: list[str] = Field(default_factory=list)
     evidence_document_ids: list[str] = Field(default_factory=list)
     evidence_texts: list[str] = Field(default_factory=list)
+    accepted_answer_forms: list[str] = Field(default_factory=list)
 
 class RetrievalCandidate(BaseModel):
     chunk: Chunk
@@ -67,7 +68,7 @@ class PipelineConfig(BaseModel):
     context_order: Literal['rank','reverse_rank']='rank'
     deduplicate: bool = True
     compress: bool = False
-    abstain_threshold: float = 0.0
+    abstain_threshold: float = Field(default=0.0, ge=0, le=1.15)
     generator: str = 'extractive-local'
 
 class RunManifest(BaseModel):
