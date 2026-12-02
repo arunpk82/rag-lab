@@ -9,6 +9,9 @@
     ],
     "evidence_texts": [
       "The project lead is Dr. Mira Sen."
+    ],
+    "accepted_answer_forms": [
+      "The project lead is Dr. Mira Sen."
     ]
   },
   {
@@ -21,6 +24,9 @@
     ],
     "evidence_texts": [
       "because they offered better cycle life and thermal stability"
+    ],
+    "accepted_answer_forms": [
+      "In 2022 the project adopted lithium iron phosphate batteries because they offered better cycle life and thermal stability."
     ]
   },
   {
@@ -33,6 +39,15 @@
     ],
     "evidence_texts": [
       "Its main mirror has a diameter of 3.4 metres."
+    ],
+    "accepted_answer_forms": [
+      "Its main mirror has a diameter of 3.4 metres.",
+      "3.4 meters",
+      "3.4 m",
+      "The main mirror has a diameter of 3.4 metres.",
+      "The main mirror has a diameter of 3.4 meters.",
+      "The diameter of the Borealis Observatory main mirror is 3.4 metres.",
+      "The diameter of the Borealis Observatory main mirror is 3.4 meters."
     ]
   },
   {
@@ -45,6 +60,9 @@
     ],
     "evidence_texts": [
       "flow batteries achieved the highest measured round-trip efficiency"
+    ],
+    "accepted_answer_forms": [
+      "During the 2024 trial, flow batteries achieved the highest measured round-trip efficiency at 78 percent."
     ]
   },
   {
@@ -58,6 +76,10 @@
     ],
     "evidence_texts": [
       "The trial explicitly did not test hydrogen storage."
+    ],
+    "accepted_answer_forms": [
+      "No, the trial did not test hydrogen storage.",
+      "No, the Cascade trial did not test hydrogen storage."
     ]
   },
   {
@@ -69,6 +91,9 @@
       "doc-delta"
     ],
     "evidence_texts": [
+      "Rangers recorded 146 bird species in the 2025 survey."
+    ],
+    "accepted_answer_forms": [
       "Rangers recorded 146 bird species in the 2025 survey."
     ]
   },
@@ -94,6 +119,9 @@
     ],
     "evidence_texts": [
       "inspection occurred on 14 May 2025"
+    ],
+    "accepted_answer_forms": [
+      "The inspection occurred on 14 May 2025."
     ]
   }
 ]
